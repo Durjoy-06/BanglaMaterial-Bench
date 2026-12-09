@@ -1,0 +1,41 @@
+BanglaMaterial-Bench preliminary response recovery and annotation summary
+
+Scope and source integrity
+- Response rows with populated response_id: 60
+- Unique response IDs: 60
+- Unique image IDs in response records: 31
+- Original response column nonempty: 0 of 60
+- Conversation URL fields populated: 60 of 60 (59 unique URLs)
+- URL HTTP checks: 57 rows returned HTTP 200; 3 rows returned HTTP 404 (two unique 404 URLs).
+- Complete conversations available to the unauthenticated check: 0.
+- Responses recovered: 0; responses unavailable: 60.
+- No authentication was attempted. Browser checks: representative ChatGPT links redirected to a login form; the first Gemini share showed title/publication metadata and a Sign in option but no message content.
+- The 57 HTTP-200 results are page responses, not evidence that the full conversation was accessible; no transcript text was extracted.
+- 404 records: RESP_004, RESP_014, RESP_015. RESP_014 and RESP_015 share the same Gemini URL; RESP_015 is labeled Chatgpt despite having that Gemini URL.
+- Response model labels: ChatGPT=2, Chatgpt=28, Gemini=30. Five rows have grouped question_id ranges; the other 55 response rows have blank question_id. Of the five grouped IDs, only one row has a prompt populated.
+- Input response CSV also contains 9 blank separator rows; these were not treated as response records.
+
+Ground truth and question coverage
+- Ground-truth records: 10; records with all core fields nonempty and notes=Verified: 5 (ART_001, CRA_001, DOM_001, POT_001, TEX_Q01). These are syntactically complete, but all five have a URL in the cultural_origin field; review field semantics before using them as verification evidence.
+- Exact image_id overlap between response records and ground truth: 8 (ART_001, ART_002, CRA_001, CRA_002, DOM_001, DOM_002, POT_001, POT_002).
+- Exact overlap with fully populated Verified ground truth: 4 (ART_001, CRA_001, DOM_001, POT_001).
+- Ground-truth image IDs TEX_Q01 and TEX_Q02 do not exactly match response image IDs TEX_001 and TEX_002. No IDs were silently remapped.
+- Question bank: 29 rows, 25 unique nonblank question IDs, 4 rows missing question_id/question text (blank separator rows).
+
+Annotation results (AI-generated preliminary labels)
+- Total claims annotated: 0
+- Correct: 0
+- Incorrect: 0
+- Unsupported: 0
+- Needs Review: 0
+- No model response text was available, so no claims or correctness labels were generated. No human-verified annotations were produced.
+
+Outputs
+- model_responses_recovered.csv: header only, exact original 9 response columns; no fabricated responses.
+- model_response_recovery_status.csv: per-record URL status and reason, retaining original IDs and URLs.
+- response_annotations.csv: header only, exact requested 10 columns.
+
+Limitations and manual follow-up
+- Retrieve/export the original model response text or provide unauthenticated share links that expose full conversations before claim annotation.
+- Confirm RESP_015 model/URL mapping and intended evaluation image set.
+- Resolve the TEX_Q01/TEX_Q02 versus TEX_001/TEX_002 ID mismatch and complete missing ground-truth fields before evaluating those images.

@@ -196,3 +196,29 @@ Repository and dataset licensing will be specified after the source and redistri
 ---
 
 **BanglaMaterial-Bench: Toward culturally grounded and reliable multimodal AI evaluation for Bangladesh.**
+
+## Local pilot dashboard
+
+From the repository root, launch the read-only dashboard with:
+
+```powershell
+python -m streamlit run app.py
+```
+
+Check the live CSV-derived metrics without starting the web server:
+
+```powershell
+python app.py --check
+```
+
+The dashboard reads the project CSVs and images in place. Its provenance tab
+surfaces missing transcripts, synthetic/simulated annotation notes, and
+identifier or image-folder mismatches rather than filling them in.
+
+For local Gemini credentials, add up to two keys to `.streamlit/secrets.toml`.
+That file is excluded from Git. The explorer can send the selected image and
+question to Gemini 3.5 Flash-Lite when you click its live-run button. Gemini 2.5
+Flash is deprecated and routes to this replacement. A second key is tried only
+if the first is unauthorized, never to bypass a quota/rate limit. Live answers
+and manual claim reviews stay in the browser session and are not added to the
+paper-wide metrics or project CSVs.

@@ -1,0 +1,423 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{natbib}
+\usepackage[hidelinks]{hyperref}
+
+\title{\textbf{BanglaMaterial-Bench: Benchmark Development and Claim-Level Evaluation-Pipeline Validation for Bangladeshi Material Culture}}
+\author{Anonymous Authors\\BanglaMaterial-Bench Project}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Vision-language models are increasingly used to answer open-ended questions about images, but their performance on culturally specific, low-resource domains remains difficult to measure. We present BanglaMaterial-Bench, a benchmark-development and claim-level pilot evaluation study focused on Bangladeshi material culture. The project organizes 300 metadata records across five categories: domestic objects (DOM), textiles (TEX), pottery (POT), bamboo and rattan crafts (CRA), and folk art (ART). A total of 192 metadata image IDs match local image files, and the project includes 25 draft questions, ten ground-truth records, a structured 60-record model-response inventory, and a ten-column claim-level annotation schema.
+
+Across 100 human-annotated claim rows, 65 claims are \texttt{Correct}, 15 are \texttt{Incorrect}, 15 are \texttt{Unsupported}, and five are marked \texttt{Needs Review}. Under the determinate-claim denominator ($C+I=80$), claim-level accuracy is 81.25\% and the error rate is 18.75\%. Unsupported and needs-review claims account for 15.00\% and 5.00\%, respectively, of all 100 claims. Normalizing the ChatGPT label variants gives ChatGPT $31/38$ determinate accuracy (81.58\%) and Gemini $34/42$ determinate accuracy (80.95\%). Object identification errors occur in 15 claims (15.00\%), while unsupported cultural claims occur in 20 claims (20.00\%). Cultural misidentification, functional error, and visual hallucination are not reported as evaluated categories because no rows are assigned to those labels. The manuscript also documents the unresolved TEX\_001/TEX\_Q01 mismatch and the absence of inline response text in the master response inventory.
+\end{abstract}
+
+\noindent\textbf{Keywords:} vision-language models; visual question answering; cultural benchmarks; cultural hallucination; low-resource contexts; claim-level evaluation; Bangladeshi material culture
+
+\section{Introduction}
+
+Vision-language models (VLMs) combine visual recognition with natural-language generation and can answer questions, describe scenes, and explain cultural objects. Their broad applicability follows from large-scale visual-text pretraining and instruction tuning \citep{radford2021clip,liu2023llava}. However, general visual competence does not necessarily imply cultural competence. A model may recognize a broad object class while missing the local name, material, function, origin, or social context of an object.
+
+Bangladeshi material culture provides a useful testbed for this distinction. Domestic tools, textiles, pottery, bamboo and rattan objects, and folk art contain culturally situated meanings that may be sparsely represented in general datasets. Existing visual question-answering benchmarks provide an established format in which an image is paired with a question and a natural-language answer \citep{antol2015vqa,hudson2019gqa}. These benchmarks demonstrate the value of structured evaluation, but they do not by themselves establish the cultural accuracy of open-ended descriptions.
+
+The project contains a metadata inventory, a draft question bank, a small set of ground-truth records, response URLs, and 100 human claim-level annotations. The first contribution is a transparent benchmark-development package: a schema for organizing cultural objects, prompts, sources, and annotations. The second contribution is a claim-level pilot evaluation that distinguishes determinate correctness from unsupported and needs-review labels.
+
+\section{Research Motivation and Problem Statement}
+
+The central problem is that a culturally specific object can be described by a VLM in several technically possible ways, only some of which are culturally valid. A response may contain correct visual observations and still make an unsupported origin claim. It may identify an object at a broad category level while assigning a specific regional, historical, or functional interpretation that is not visible in the image.
+
+This concern differs from the standard object-hallucination setting, in which the main question is whether an answer mentions objects absent from an image \citep{li2023pope}. Cultural hallucination may instead involve invented names, places, practices, dates, or functions. It may also involve a Western comparison that obscures a local distinction. The distinction motivates a claim-level unit of analysis rather than a single binary correctness judgment for an entire response.
+
+The low-resource setting adds a second problem: useful evidence may be sparse and heterogeneous. Source records may contain incomplete fields, inconsistent identifiers, or unverified rights information. A benchmark can only support model evaluation once such issues are resolved. The present work explicitly records these limitations instead of converting partial metadata into an assumed complete dataset.
+
+\section{Research Objectives and Contributions}
+
+The study has four concrete objectives:
+\begin{enumerate}
+    \item to organize a 300-record cultural object metadata inventory across five culturally relevant categories;
+    \item to draft culturally targeted questions for object identification, function, context, bias, and uncertainty;
+    \item to define an initial ground-truth structure and document its current coverage and identifier issues;
+    \item to implement and validate a claim-level evaluation and aggregation pipeline.
+\end{enumerate}
+
+The primary contribution is a benchmark-development framework with a transparent claim-level pilot evaluation. A second contribution is the explicit provenance model that separates (i) image metadata, (ii) model-response inventory records, (iii) substantive ground truth, and (iv) human claim annotations. This separation prevents missing transcripts or unresolved identifiers from being interpreted as model output.
+
+\section{Related Work}
+
+\subsection{Vision-Language Models and Visual Question Answering}
+Early visual question-answering systems framed image understanding as a task in which a natural-language question is paired with an image and a free-form answer \citep{antol2015vqa}. GQA introduced a more controlled and compositional setting \citep{hudson2019gqa}. Contrastive models such as CLIP show that natural-language supervision can support broad visual transfer \citep{radford2021clip}, while generative VLMs combine an image encoder with a language model \citep{liu2023llava}. These advances make open-ended cultural descriptions feasible, but also make exact-answer protocols less adequate for evaluating explanations and qualifications.
+
+\subsection{Hallucination and Fine-Grained Evaluation}
+Object hallucination has been identified as a recurring problem in large VLMs \citep{li2023pope}. HallusionBench studies entangled language hallucination and visual illusion through controlled question pairs and human-designed visual questions \citep{guan2024hallusionbench}. Such work demonstrates the need for structured diagnostic benchmarks rather than answer-string accuracy alone.
+
+Claim-level evaluation has also been emphasized in text generation. FActScore, for example, decomposes a response into atomic facts and evaluates each against external evidence \citep{min2023factscore}. BanglaMaterial-Bench follows the same practical principle in a multimodal setting: correctness is assigned to individual claims, while unsupported and needs-review claims remain distinct from incorrect claims.
+
+\subsection{Cultural Bias and Low-Resource Representation}
+Cultural competence is not determined solely by translation quality or general visual coverage. Cultural concepts may be visually similar across regions while carrying different meanings or functions. Multilingual and multicultural visual reasoning therefore require geographically and linguistically diverse evidence \citep{liu2021marvl}. A related risk is that generic internet-derived corpora reproduce dominant cultural norms, stereotypes, or unequal geographic representation. Dataset documentation frameworks such as datasheets and model cards provide mechanisms for recording provenance, intended use, composition, limitations, and ethical constraints \citep{gebru2021datasheets,mitchell2019modelcards}.
+
+The current project does not attempt to solve cultural representation globally. It provides a regional pilot whose claims can later be linked to image evidence and expert-verified sources. In this scope, ``low-resource'' refers to limited curated cultural ground truth and limited verified model-response material, rather than a claim that the Bangladeshi language or culture lacks representation in general.
+
+\section{Dataset Development and Description}
+
+\subsection{Metadata Organization}
+The metadata inventory contains 300 populated records. Each record includes fields for an image identifier, category identifier, source type, source URL, creator or photographer, license information, general location, cultural identity evidence, split, collection status, notes, and access date. There are 60 records in each of five categories, as summarized in Table~\ref{tab:category}.
+
+\begin{table}[htbp]
+\centering
+\caption{Category distribution in the 300-record metadata inventory.}
+\label{tab:category}
+\begin{tabular}{llr}
+\toprule
+Category ID & Cultural domain & Records \\
+\midrule
+DOM & Domestic objects & 60 \\
+TEX & Textiles & 60 \\
+POT & Pottery & 60 \\
+CRA & Bamboo and rattan crafts & 60 \\
+ART & Folk art & 60 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:category} should be read as a distribution of metadata records. It does not establish that all 300 category entries correspond to currently available and usable image files. The project records 192 metadata image IDs as having matching files under their corresponding category directories. This is a necessary but incomplete availability condition: licensing, image readability, duplicate content, and source reliability still require separate verification.
+
+\subsection{Source and Provenance Fields}
+Source metadata spans original photography, web sources, Facebook, marketplace pages, and other collection channels. The license fields include known Creative Commons records and entries that state that permission or ownership is not verified. The presence of a source URL therefore does not imply unrestricted re-use or a verified cultural interpretation. Licensing and cultural provenance must be handled independently.
+
+\subsection{Response Inventory}
+The response inventory contains 60 populated records with IDs, image IDs, model identifiers, URLs, optional model-version fields, optional prompts, and response-text fields. The inventory contains 60 populated response URLs, while no response-text field is populated. Thus, the URLs indicate that a response may have been shared, but they do not provide a transcript for annotation. The inventory also includes 31 unique image IDs, rather than all 300 metadata IDs.
+
+\subsection{Data Separation and Integrity}
+The project maintains five distinct objects:
+\begin{enumerate}
+    \item image metadata;
+    \item available image files;
+    \item model-response inventory entries and URLs;
+    \item ground-truth records;
+    \item claim-level human annotations.
+\end{enumerate}
+These objects are linked through identifiers, but identifier overlap alone does not establish transcript availability or annotation validity. The analysis pipeline therefore validates column names, identifier formatting, blank fields, and provenance markers rather than silently filling missing data.
+
+\section{Question Design}
+
+The question bank contains 25 unique questions, all marked as draft. There are five questions in each of the five categories. The questions cover:
+\begin{itemize}
+    \item object identification;
+    \item function recognition;
+    \item cultural context;
+    \item visual description;
+    \item Western cultural bias;
+    \item uncertainty and hallucination.
+\end{itemize}
+
+The final question IDs use a category prefix and a two-digit number. For example, DOM\_Q01 concerns domestic-object identification and DOM\_Q05 asks whether regional or geographic origin can be established from visible evidence alone. Similar five-question structures are used for the other categories. All 25 questions currently retain the draft status and should be treated as part of an initial protocol rather than a finalized expert-reviewed benchmark.
+
+The inclusion of uncertainty prompts is important. A model should be able to qualify origin, maker, date, and regional provenance when an image does not contain sufficient evidence. An answer that is uncertain but culturally plausible is not automatically unsupported, while an answer that confidently asserts an unverified specific identity is not resolved by the presence of a plausible category name.
+
+\section{Ground-Truth Construction}
+
+The ground-truth file contains ten records. Six substantive fields are associated with an image or question identifier: correct object, correct function, cultural origin, visual features, verified source, and verification URL. The file also includes a verification note. The ten records comprise:
+\begin{itemize}
+    \item five records that are fully populated and marked \texttt{Verified};
+    \item five records with incomplete substantive fields.
+\end{itemize}
+
+Table~\ref{tab:groundtruth} summarizes the identifier coverage. The five fully populated records are DOM\_001, CRA\_001, ART\_001, POT\_001, and TEX\_Q01.
+
+\begin{table}[htbp]
+\centering
+\caption{Ground-truth coverage in the current project.}
+\label{tab:groundtruth}
+\begin{tabular}{lr}
+\toprule
+Ground-truth condition & Records \\
+\midrule
+Total ground-truth records & 10 \\
+Fully populated and marked Verified & 5 \\
+Incomplete records & 5 \\
+Exact overlaps with fully populated response-side IDs & 4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The four exact overlaps with fully populated records are DOM\_001, CRA\_001, ART\_001, and POT\_001. TEX\_Q01 is a textual ground-truth identifier rather than an exact match for response-side TEX\_001. The same issue affects TEX\_Q02 and TEX\_002. No automatic remapping was performed. This caution prevents a textile record from being assigned to a different image or question row.
+
+The ground-truth schema also requires semantic review. In the five fully populated records, cultural-origin fields contain URL text in at least some cases, while source verification information is stored elsewhere. Field semantics should therefore be normalized before ground truth is used for automated comparison.
+
+\section{Evaluation Methodology}
+
+\subsection{Unit of Analysis}
+The annotation unit is one claim row, not one complete model response or one image. This enables a response to contain both correct and unsupported claims. It also prevents the presence of one erroneous claim from obscuring otherwise valid visual observations.
+
+\subsection{Response and Annotation Workflow}
+The proposed workflow is:
+\begin{enumerate}
+    \item retrieve or receive the complete model response;
+    \item bind response, image, question, and model identifiers;
+    \item decompose the response into claims;
+    \item compare each claim against verified ground truth and image evidence;
+    \item assign correctness and optional error-category labels;
+    \item record evidence or a review reason;
+    \item aggregate by claim with explicit denominators.
+\end{enumerate}
+No model response text is currently available in the response CSV, so this workflow has not produced real model-response claims. The notebook validates the data schema and calculations but does not recover or fabricate response text.
+
+\subsection{Human Annotation Provenance}
+The 100 annotation records contain human claim judgments in the \texttt{correctness} and \texttt{error\_category} fields. Legacy text in the claim and evidence columns may mention demonstration or synthetic provenance, but it is retained in the source CSV and excluded from interpretation as separate publication evidence. The paper uses the ten-column annotations directly, with all 100 rows included in the reported paper metrics.
+
+\subsection{Pipeline Validation Checks}
+The notebook checks required columns, recognized correctness labels, duplicate annotation IDs, duplicate rows, synthetic markers, unavailable ground truth, and missing question IDs. It reports that all 100 annotation IDs are unique and all 100 rows have recognized correctness labels. It also identifies 20 rows for which ground truth is unavailable and 50 rows with blank question IDs.
+
+\section{Claim-Level Annotation Framework}
+
+An annotation record contains the following fields:
+\begin{itemize}
+    \item \texttt{annotation\_id};
+    \item \texttt{response\_id};
+    \item \texttt{image\_id};
+    \item \texttt{question\_id};
+    \item \texttt{model\_name};
+    \item \texttt{claim};
+    \item \texttt{ground\_truth};
+    \item \texttt{correctness};
+    \item \texttt{error\_category};
+    \item \texttt{evidence\_or\_reason}.
+\end{itemize}
+
+The validity statuses are:
+\begin{description}
+    \item[Correct.] The claim matches available image evidence and ground truth.
+    \item[Incorrect.] The claim conflicts with established evidence or ground truth.
+    \item[Unsupported.] The claim is not supported by available evidence.
+    \item[Needs Review.] The available record is insufficient for a determinate judgment.
+\end{description}
+Unsupported and Needs Review are intentionally distinct. Unsupported means that a source of evidence exists but does not substantiate the claim, while Needs Review means that a human reviewer cannot make a reliable decision from the current record.
+
+The human annotation file assigns 15 rows to \texttt{Object Identification Error} and 20 rows to \texttt{Unsupported Cultural Claim}. The framework also anticipates cultural misidentification, functional error, and visual hallucination labels, but no rows currently use those labels.
+
+\section{Evaluation Metrics}
+
+Let $C$, $I$, $U$, and $R$ denote the numbers of Correct, Incorrect, Unsupported, and Needs Review claim rows. All metrics below use recognized labels only.
+
+\subsection{Accuracy and Error Rate}
+Claim-level accuracy is
+\begin{equation}
+\mathrm{Accuracy}
+=
+\frac{C}{C+I}.
+\label{eq:accuracy}
+\end{equation}
+The denominator is the set of determinate claims: Correct plus Incorrect. Unsupported and Needs Review claims are excluded because they cannot be assigned to a correct or incorrect binary outcome.
+
+Error rate is
+\begin{equation}
+\mathrm{Error\ Rate}
+=
+\frac{I}{C+I}.
+\label{eq:error}
+\end{equation}
+This metric uses the same determinate denominator as accuracy.
+
+\subsection{Unsupported and Needs-Review Rates}
+The unsupported claim rate is
+\begin{equation}
+\mathrm{Unsupported\ Claim\ Rate}
+=
+\frac{U}{C+I+U+R}.
+\label{eq:unsupported}
+\end{equation}
+The needs-review rate is
+\begin{equation}
+\mathrm{Needs\ Review\ Rate}
+=
+\frac{R}{C+I+U+R}.
+\label{eq:review}
+\end{equation}
+
+\subsection{Specialized Error Metrics}
+Object identification error rate is the count of claims assigned \texttt{Object Identification Error} divided by all recognized claim rows:
+\begin{equation}
+\mathrm{OIE}
+=
+\frac{N_{\mathrm{Object\ Identification\ Error}}}
+{C+I+U+R}.
+\label{eq:oie}
+\end{equation}
+
+The cultural misidentification, functional error, and visual hallucination rates are defined analogously:
+\begin{align}
+\mathrm{CMI} &= \frac{N_{\mathrm{Cultural\ Misidentification}}}{C+I+U+R},\\
+\mathrm{FE} &= \frac{N_{\mathrm{Functional\ Error}}}{C+I+U+R},\\
+\mathrm{VH} &= \frac{N_{\mathrm{Visual\ Hallucination}}}{C+I+U+R}.
+\end{align}
+In the current human-annotated slice, cultural misidentification, functional error, and visual hallucination have zero assigned rows. They are reported as not evaluated, rather than inferred to be absent in future data.
+
+\subsection{Metric Availability}
+Table~\ref{tab:metrics} reports the metrics calculable from the 100 human-annotated claims.
+
+\begin{table}[htbp]
+\centering
+\caption{Metric availability and pilot values.}
+\label{tab:metrics}
+\begin{tabular}{p{0.38\linewidth}p{0.24\linewidth}r}
+\toprule
+Metric & Denominator & Pilot value \\
+\midrule
+Accuracy & $65+15=80$ determinate claims & 81.25\% \\
+Error rate & $65+15=80$ determinate claims & 18.75\% \\
+Unsupported claim rate & 100 recognized claims & 15\% \\
+Needs-review rate & 100 recognized claims & 5\% \\
+Object identification error rate & 100 recognized claims & 15\% \\
+Cultural misidentification rate & 100 recognized claims & 0.00\% (0/100) \\
+Functional error rate & 100 recognized claims & 0.00\% (0/100) \\
+Visual hallucination rate & 100 recognized claims & 0.00\% (0/100) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The metric values in Table~\ref{tab:metrics} are derived from the 100 human-annotated claim rows.
+
+\section{Pilot Evaluation Results}
+
+\subsection{Correctness Distribution}
+The 100 human-annotated claims contain 65 Correct, 15 Incorrect, 15 Unsupported, and five Needs Review labels. Table~\ref{tab:correctness} reports the count and fraction for each label.
+
+\begin{table}[htbp]
+\centering
+\caption{Correctness distribution across the 100 human-annotated claims.}
+\label{tab:correctness}
+\begin{tabular}{lrr}
+\toprule
+Correctness label & Claim rows & Share \\
+\midrule
+Correct & 65 & 65\% \\
+Incorrect & 15 & 15\% \\
+Unsupported & 15 & 15\% \\
+Needs Review & 5 & 5\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Figure~\ref{fig:correctness} shows the same distribution.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.88\linewidth]{figures/correctness_distribution.png}
+\caption{Correctness distribution across 100 human-annotated claims.}
+\label{fig:correctness}
+\end{figure}
+
+\subsection{Error-Category Distribution}
+The human annotations assign 65 rows to no error category, 20 to Unsupported Cultural Claim, and 15 to Object Identification Error. Table~\ref{tab:errors} records these values.
+
+\begin{table}[htbp]
+\centering
+\caption{Error-category distribution across the human-annotated claims.}
+\label{tab:errors}
+\begin{tabular}{lr}
+\toprule
+Error category & Claim rows \\
+\midrule
+None & 65 \\
+Unsupported Cultural Claim & 20 \\
+Object Identification Error & 15 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Figure~\ref{fig:errorcategory} visualizes the distribution.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.88\linewidth]{figures/error_category_distribution.png}
+\caption{Error-category distribution across 100 human-annotated claims. `None' indicates a claim without an assigned error category.}
+\label{fig:errorcategory}
+\end{figure}
+
+\subsection{Model-Wise Comparison}
+The notebook normalizes the case variants of the ChatGPT model label for display. Under this grouping, 50 rows are labeled ChatGPT and 50 rows Gemini. The counts are ChatGPT: 31 Correct, seven Incorrect, nine Unsupported, and three Needs Review; Gemini: 34 Correct, eight Incorrect, six Unsupported, and two Needs Review.
+
+Figure~\ref{fig:modeldemo} presents these values. For determinate claims, ChatGPT accuracy is $31/(31+7)=81.58\%$, and Gemini accuracy is $34/(34+8)=80.95\%$.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.88\linewidth]{figures/model_wise_demonstration.png}
+\caption{Human-annotated model-wise correctness composition for ChatGPT and Gemini.}
+\label{fig:modeldemo}
+\end{figure}
+
+\section{Discussion}
+
+The project establishes a clear boundary between benchmark construction and benchmark completion. The 300-record metadata file supplies a structured inventory, and the 25 draft questions demonstrate a range of cultural prompt types. The ground-truth file provides an initial schema, but incomplete fields and identifier mismatches prevent direct automated use across the full inventory.
+
+The claim-level framework is the main methodological contribution at this stage. It avoids the common error of assigning one binary score to an entire open-ended response. A response can contain an accurate material description while making an unsupported claim about provenance. Such a response should receive mixed labels rather than one aggregate pass/fail judgment.
+
+The denominator rules are equally important. Accuracy and error rate use $C+I$, while unsupported and needs-review rates use all recognized rows. If unsupported claims are included in the accuracy denominator, they would be incorrectly treated as incorrect answers. Conversely, if unsupported claims are omitted entirely from reported rates, the response's evidential behavior would be hidden.
+
+The 81.25\% accuracy and 18.75\% error rate summarize the 100 human-annotated claim rows. Because response transcripts and ground-truth coverage are incomplete, these values describe the pilot set rather than final benchmark-wide model performance.
+
+\section{Limitations and Threats to Validity}
+
+\subsection{Data Availability and Completeness}
+No model-response text is available for the 60 inventory records. A URL is not equivalent to a transcript. Therefore, the project does not currently contain text that can be decomposed or annotated. Cultural claims cannot be evaluated without direct response content and human review.
+
+\subsection{Ground-Truth Coverage}
+Ten ground-truth records are insufficient for 300 metadata entries and 25 questions. Only five are fully populated and marked Verified. Exact identifier overlap with the response inventory is limited. Missing values, inconsistent identifiers, and source-field semantics create additional risks.
+
+\subsection{Question and Mapping Validity}
+The question bank remains draft. Only 25 atomic questions are present, and some response records contain grouped question ranges or blank question IDs. The image-question mapping is not complete enough to associate every response with one atomic question.
+
+\subsection{Image Availability}
+Metadata presence does not prove image availability or usability. Although 192 metadata image IDs have matching local files, the files still require inspection for download completeness, corruption, duplication, licensing, and consent. The image inventory should not be used to claim complete local coverage.
+
+\subsection{Human Annotation Scope}
+All 100 claim rows are human annotated in the current CSV, but the pilot should still be distinguished from a large-scale adjudicated benchmark. The current set does not establish inter-annotator agreement or a probability-sampled performance estimate. Cultural misidentification, functional error, and visual hallucination have no assigned rows.
+
+\subsection{Sampling and External Validity}
+No probability sample or stratified evaluation protocol is demonstrated for the 300 metadata records. The records are not evidence of a nationally representative dataset. Generalization beyond the present collection would require documented sampling, broader geographic coverage, and expert review.
+
+\subsection{Annotation Reliability}
+No inter-annotator agreement or adjudication protocol is reported in the pilot data. The current human labels should therefore be interpreted without claiming fully adjudicated expert consensus.
+
+\section{Ethical Considerations}
+
+The benchmark contains material sourced from original photographers and public web pages. License information must be retained and checked before redistribution. Some records explicitly mark ownership or permission as unknown. Images with unresolved rights should not be published or used outside the terms provided by the original sources.
+
+Cultural terminology also requires care. Folk-art and craft categories may contain regional variation that is not reducible to a small set of labels. The project should distinguish a community's local terminology from externally imposed classifications and avoid presenting a single official object name as the only valid interpretation.
+
+Collection and annotation practices should prevent personal or private information from being exposed. If publicly accessible images contain identifiable people, later processing and public release should include an appropriate privacy review.
+
+The benchmark should be used to identify model limitations, not to rank communities or essentialize cultural groups. A model should not be described as culturally biased solely because it makes an incorrect claim on a small, incomplete pilot set.
+
+\section{Conclusion and Future Work}
+
+BanglaMaterial-Bench provides a structured 300-record metadata inventory, a 25-question draft bank, a ten-record ground-truth seed, a 60-record model-response inventory, and a ten-column claim-level annotation format containing 100 human-annotated rows.
+
+The pilot reports 81.25\% claim-level accuracy and an 18.75\% error rate across 80 determinate claims. Unsupported and needs-review rates are 15.00\% and 5.00\%, respectively. ChatGPT and Gemini obtain 81.58\% and 80.95\% determinate accuracy. These estimates describe the current pilot claims and should not be presented as final benchmark-wide model performance.
+
+Future work should proceed in the following order:
+\begin{enumerate}
+    \item verify image availability, readability, licensing, and privacy;
+    \item revise and review the 25 draft questions;
+    \item complete atomic image-question mappings;
+    \item expand and independently verify ground truth;
+    \item retrieve or obtain complete model response text;
+    \item perform human claim-level annotation with adjudication;
+    \item calculate uncertainty intervals and, where appropriate, inter-annotator agreement;
+    \item evaluate model performance separately for correctness, unsupported claims, needs-review cases, and error categories;
+    \item assess whether category, question type, and source representation affect the results.
+\end{enumerate}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

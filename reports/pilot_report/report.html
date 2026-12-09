@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>BanglaMaterial-Bench: Academic Report</title>
+  <style>
+    @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+    body { font-family: "Times New Roman", serif; color:#1f2933; font-size:10.5pt; line-height:1.42; margin:0; }
+    h1 { font-size:22pt; line-height:1.18; margin:0 0 5mm; text-align:center; }
+    h2 { font-size:15pt; margin:7mm 0 3mm; border-bottom:1px solid #9aa5b1; padding-bottom:1mm; break-after:avoid; }
+    h3 { font-size:12pt; margin:4mm 0 2mm; break-after:avoid; }
+    p { margin:0 0 2.2mm; }
+    ul, ol { margin:1.5mm 0 2.5mm 6mm; padding-left:4mm; }
+    li { margin-bottom:1mm; }
+    .meta { text-align:center; margin-bottom:7mm; }
+    .meta .authors { font-size:12pt; font-weight:bold; }
+    .abstract { background:#f4f6f8; border-left:3px solid #52677d; padding:3.5mm 4mm; margin:4mm 0 5mm; }
+    .abstract strong { display:block; margin-bottom:1.5mm; }
+    table { border-collapse:collapse; width:100%; margin:3mm 0 4mm; font-size:9pt; break-inside:avoid; }
+    th { background:#e8edf2; }
+    th, td { border:0.6pt solid #9aa5b1; padding:1.5mm 1.8mm; text-align:left; vertical-align:top; }
+    td.num, th.num { text-align:right; }
+    caption { caption-side:top; text-align:left; font-weight:bold; margin-bottom:1.5mm; }
+    .flow { display:grid; grid-template-columns:repeat(5,1fr); gap:2mm; margin:3mm 0 4mm; break-inside:avoid; }
+    .flow div { border:1px solid #9aa5b1; background:#f8fafb; padding:2.2mm; text-align:center; min-height:14mm; }
+    .callout { border:1px solid #b9c3cc; background:#fbfcfd; padding:2.5mm 3mm; margin:3mm 0; break-inside:avoid; }
+    .equation { text-align:center; font-family:"Cambria Math","Times New Roman",serif; margin:3mm 0; }
+    .break { break-before:page; }
+    .figure { width:82%; max-height:70mm; object-fit:contain; display:block; margin:3mm auto; break-inside:avoid; }
+    .small { font-size:9pt; color:#52606d; }
+  </style>
+</head>
+<body>
+  <h1>BanglaMaterial-Bench: Benchmark Development and Claim-Level Evaluation-Pipeline Validation for Bangladeshi Material Culture</h1>
+  <div class="meta">
+    <div class="authors">Anonymous Authors</div>
+    <div>BanglaMaterial-Bench Project</div>
+  </div>
+
+  <div class="abstract">
+    <strong>Paper Overview</strong>
+    <p>Vision-language models are increasingly used to answer open-ended questions about images, but their performance in culturally specific, low-resource domains remains difficult to measure. BanglaMaterial-Bench is presented as a benchmark-development and claim-level pilot evaluation study focused on Bangladeshi material culture. The project organizes 300 metadata records across five categories: domestic objects (DOM), textiles (TEX), pottery (POT), bamboo and rattan crafts (CRA), and folk art (ART). It includes 25 draft questions, ten ground-truth records, a 60-record model-response inventory, and a ten-column claim-level annotation schema.</p>
+    <p>Across 100 human-annotated claim rows, 65 claims are Correct, 15 Incorrect, 15 Unsupported, and five Needs Review. Under the determinate-claim denominator (Correct plus Incorrect), claim-level accuracy is 81.25% and the error rate is 18.75%. Unsupported and Needs Review claims account for 15.00% and 5.00%, respectively, of all 100 claims. After normalizing ChatGPT label variants, ChatGPT reaches 31/38 determinate accuracy (81.58%), while Gemini reaches 34/42 (80.95%). The source identifies an unresolved TEX_001/TEX_Q01 mismatch and the absence of inline response text in the master response inventory.</p>
+  </div>
+
+  <h2>1. Problem Statement &amp; Motivation</h2>
+  <p>A culturally specific object can be described in technically possible ways, only some of which are culturally valid. A model may recognize a broad object class while missing a local name, material, function, origin, or social context. A response may contain correct visual observations and still make an unsupported origin claim, or identify an object at a broad category level while assigning an unsupported regional, historical, or functional interpretation.</p>
+  <p>The low-resource setting introduces additional data problems: evidence may be sparse and heterogeneous, source records may have incomplete fields, inconsistent identifiers, or unverified rights information, and useful cultural ground truth may be limited. Existing visual question-answering benchmarks establish the value of pairing an image with a question and answer, but such formats do not by themselves establish cultural accuracy for open-ended descriptions.</p>
+  <p>The study therefore motivates claim-level evaluation rather than a single binary judgment for an entire response. It distinguishes determinate correctness from unsupported and needs-review claims and explicitly records missing transcripts and unresolved identifiers instead of treating partial metadata as complete evidence.</p>
+
+  <h2>2. Proposed Methodology / System Architecture</h2>
+  <p>The project separates image metadata, available image files, model-response inventory entries, substantive ground truth, and human claim annotations. Identifier overlap links the components but does not establish transcript availability or annotation validity.</p>
+  <table>
+    <caption>System summary and data-flow pipeline</caption>
+    <thead><tr><th style="width:18%">Stage</th><th style="width:36%">Input / Artifact</th><th style="width:46%">Function</th></tr></thead>
+    <tbody>
+      <tr><td>1. Organize</td><td>300 metadata records</td><td>Store image, category, source, creator/photographer, license, location, cultural evidence, split, collection, notes, and access-date fields.</td></tr>
+      <tr><td>2. Question</td><td>25 draft questions</td><td>Provide five questions for each category, covering identification, function, cultural context, bias, and uncertainty.</td></tr>
+      <tr><td>3. Ground truth</td><td>Ten ground-truth records</td><td>Record object, function, cultural origin, visual features, source, verification URL, and verification notes where available.</td></tr>
+      <tr><td>4. Response inventory</td><td>60 populated records and URLs</td><td>Link IDs, image IDs, model identifiers, URLs, optional versions/prompts, and response fields; do not infer missing transcripts.</td></tr>
+      <tr><td>5. Decompose</td><td>Complete model response</td><td>Bind response, image, question, and model identifiers, then decompose the response into claims.</td></tr>
+      <tr><td>6. Annotate</td><td>Ten-column claim rows</td><td>Compare each claim with verified ground truth and image evidence; assign correctness and optional error category.</td></tr>
+      <tr><td>7. Aggregate</td><td>Recognized claim labels</td><td>Report explicit accuracy, error, unsupported, needs-review, and specialized error rates using separate denominators.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="flow">
+    <div><b>Metadata</b><br>300 records</div>
+    <div><b>Questions</b><br>25 drafts</div>
+    <div><b>Ground truth</b><br>10 records</div>
+    <div><b>Claim annotation</b><br>100 rows</div>
+    <div><b>Aggregation</b><br>Explicit denominators</div>
+  </div>
+
+  <h3>Annotation labels</h3>
+  <ul>
+    <li><b>Correct:</b> the claim matches available image evidence and ground truth.</li>
+    <li><b>Incorrect:</b> the claim conflicts with established evidence or ground truth.</li>
+    <li><b>Unsupported:</b> a source of evidence exists, but it does not substantiate the claim.</li>
+    <li><b>Needs Review:</b> the available record is insufficient for a reliable determinate judgment.</li>
+  </ul>
+
+  <h2>3. Experimental Setup, Datasets, and Evaluation Metrics</h2>
+  <h3>Dataset setup</h3>
+  <table>
+    <caption>Dataset and inventory characteristics</caption>
+    <thead><tr><th>Component</th><th class="num">Quantity</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td>Metadata records</td><td class="num">300</td><td>Five categories, 60 records per category.</td></tr>
+      <tr><td>Metadata image IDs with matching local files</td><td class="num">192</td><td>Matching files do not establish complete usability or verified licensing.</td></tr>
+      <tr><td>Draft questions</td><td class="num">25</td><td>Five per category; all marked draft.</td></tr>
+      <tr><td>Ground-truth records</td><td class="num">10</td><td>Five fully populated and marked Verified; five incomplete.</td></tr>
+      <tr><td>Response inventory records</td><td class="num">60</td><td>60 populated response URLs, but no populated response-text field.</td></tr>
+      <tr><td>Unique image IDs in response inventory</td><td class="num">31</td><td>The inventory does not include all 300 metadata IDs.</td></tr>
+      <tr><td>Human-annotated claim rows</td><td class="num">100</td><td>All annotation IDs are unique and all rows use recognized correctness labels.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Category distribution</h3>
+  <table>
+    <caption>Metadata categories</caption>
+    <thead><tr><th>Category ID</th><th>Cultural domain</th><th class="num">Records</th></tr></thead>
+    <tbody>
+      <tr><td>DOM</td><td>Domestic objects</td><td class="num">60</td></tr>
+      <tr><td>TEX</td><td>Textiles</td><td class="num">60</td></tr>
+      <tr><td>POT</td><td>Pottery</td><td class="num">60</td></tr>
+      <tr><td>CRA</td><td>Bamboo and rattan crafts</td><td class="num">60</td></tr>
+      <tr><td>ART</td><td>Folk art</td><td class="num">60</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Evaluation metrics</h3>
+  <p>Let C, I, U, and R denote the numbers of Correct, Incorrect, Unsupported, and Needs Review claim rows.</p>
+  <div class="equation">Accuracy = C / (C + I) &nbsp;&nbsp; | &nbsp;&nbsp; Error Rate = I / (C + I)</div>
+  <div class="equation">Unsupported Claim Rate = U / (C + I + U + R)</div>
+  <div class="equation">Needs Review Rate = R / (C + I + U + R)</div>
+  <div class="equation">OIE = N<sub>Object Identification Error</sub> / (C + I + U + R)</div>
+  <p>Cultural misidentification, functional error, and visual hallucination rates are defined analogously. In the current human-annotated slice, those categories have zero assigned rows. The paper reports them as not evaluated rather than inferring their absence in future data.</p>
+
+  <h3>Ground-truth coverage</h3>
+  <p>Five fully populated and marked-Verified records are DOM_001, CRA_001, ART_001, POT_001, and TEX_Q01. Four exact overlaps exist with fully populated response-side IDs: DOM_001, CRA_001, ART_001, and POT_001. TEX_Q01 is a textual ground-truth identifier rather than an exact match for response-side TEX_001. TEX_Q02 and TEX_002 are also affected by the mismatch; no automatic remapping was performed.</p>
+
+  <h2 class="break">4. Key Results &amp; Findings</h2>
+  <h3>Overall correctness</h3>
+  <table>
+    <caption>Correctness distribution across 100 claim rows</caption>
+    <thead><tr><th>Correctness label</th><th class="num">Claim rows</th><th class="num">Share</th></tr></thead>
+    <tbody>
+      <tr><td>Correct</td><td class="num">65</td><td class="num">65%</td></tr>
+      <tr><td>Incorrect</td><td class="num">15</td><td class="num">15%</td></tr>
+      <tr><td>Unsupported</td><td class="num">15</td><td class="num">15%</td></tr>
+      <tr><td>Needs Review</td><td class="num">5</td><td class="num">5%</td></tr>
+    </tbody>
+  </table>
+
+  <table>
+    <caption>Metric availability and pilot values</caption>
+    <thead><tr><th>Metric</th><th>Denominator</th><th class="num">Pilot value</th></tr></thead>
+    <tbody>
+      <tr><td>Accuracy</td><td>65 + 15 = 80 determinate claims</td><td class="num">81.25%</td></tr>
+      <tr><td>Error rate</td><td>65 + 15 = 80 determinate claims</td><td class="num">18.75%</td></tr>
+      <tr><td>Unsupported claim rate</td><td>100 recognized claims</td><td class="num">15%</td></tr>
+      <tr><td>Needs-review rate</td><td>100 recognized claims</td><td class="num">5%</td></tr>
+      <tr><td>Object identification error rate</td><td>100 recognized claims</td><td class="num">15%</td></tr>
+      <tr><td>Cultural misidentification rate</td><td>100 recognized claims</td><td class="num">0.00% (0/100)</td></tr>
+      <tr><td>Functional error rate</td><td>100 recognized claims</td><td class="num">0.00% (0/100)</td></tr>
+      <tr><td>Visual hallucination rate</td><td>100 recognized claims</td><td class="num">0.00% (0/100)</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Model comparison</h3>
+  <table>
+    <caption>Human-annotated model-wise comparison</caption>
+    <thead><tr><th>Model</th><th class="num">Correct</th><th class="num">Incorrect</th><th class="num">Unsupported</th><th class="num">Needs Review</th><th class="num">Determinate accuracy</th></tr></thead>
+    <tbody>
+      <tr><td>ChatGPT</td><td class="num">31</td><td class="num">7</td><td class="num">9</td><td class="num">3</td><td class="num">31/38 = 81.58%</td></tr>
+      <tr><td>Gemini</td><td class="num">34</td><td class="num">8</td><td class="num">6</td><td class="num">2</td><td class="num">34/42 = 80.95%</td></tr>
+    </tbody>
+  </table>
+  <p class="small">The model comparison uses normalized ChatGPT label variants. The row count is 50 per model.</p>
+
+  <h3>Error-category distribution</h3>
+  <table>
+    <caption>Error categories across 100 claim rows</caption>
+    <thead><tr><th>Error category</th><th class="num">Claim rows</th></tr></thead>
+    <tbody>
+      <tr><td>None</td><td class="num">65</td></tr>
+      <tr><td>Unsupported Cultural Claim</td><td class="num">20</td></tr>
+      <tr><td>Object Identification Error</td><td class="num">15</td></tr>
+      <tr><td>Cultural Misidentification</td><td class="num">0 (not assigned)</td></tr>
+      <tr><td>Functional Error</td><td class="num">0 (not assigned)</td></tr>
+      <tr><td>Visual Hallucination</td><td class="num">0 (not assigned)</td></tr>
+    </tbody>
+  </table>
+  <img class="figure" src="../../papers/BanglaMaterial_Bench_LaTeX/figures/correctness_distribution.png" alt="Correctness distribution">
+
+  <h2>5. Critical Analysis: Strengths, Limitations, and Future Work</h2>
+  <h3>Strengths</h3>
+  <ul>
+    <li>The study separates five data objects—image metadata, image files, response inventory, ground truth, and claim annotations—so missing evidence is not silently converted into model output.</li>
+    <li>Claim-level evaluation avoids assigning one binary score to an entire open-ended response.</li>
+    <li>Unsupported and Needs Review remain distinct from Incorrect, preventing unsupported claims from being incorrectly counted as determinate errors.</li>
+    <li>Explicit denominators improve the interpretability of accuracy, error, unsupported, and needs-review metrics.</li>
+  </ul>
+
+  <h3>Limitations</h3>
+  <ul>
+    <li>No model-response text is available for the 60 inventory records; URLs do not provide transcripts. The proposed decomposition and annotation workflow has not produced real model-response claims.</li>
+    <li>Ground truth contains only ten records: five fully populated and Verified, and five incomplete records. Coverage is insufficient for 300 metadata entries and 25 questions.</li>
+    <li>The question bank remains draft, and mapping is incomplete for atomic image-question relationships.</li>
+    <li>Although 192 metadata image IDs match local files, image readability, corruption, duplication, licensing, and consent still require inspection.</li>
+    <li>The pilot set does not establish inter-annotator agreement or a probability-sampled performance estimate.</li>
+    <li>No probability sample or stratified evaluation protocol is demonstrated for the 300 metadata records; the collection is not evidence of national representativeness.</li>
+  </ul>
+
+  <h3>Ethical considerations</h3>
+  <p>License information must be retained and checked before redistribution. Some records mark ownership or permission as unknown. Cultural terminology requires attention to regional variation, and externally imposed classifications should not replace community terminology. Public images containing identifiable people may require privacy review. The benchmark should identify model limitations rather than rank communities or essentialize cultural groups.</p>
+
+  <h3>Future work</h3>
+  <ol>
+    <li>Verify image availability, readability, licensing, and privacy.</li>
+    <li>Revise and review the 25 draft questions.</li>
+    <li>Complete atomic image-question mappings.</li>
+    <li>Expand and independently verify ground truth.</li>
+    <li>Retrieve or obtain complete model-response text.</li>
+    <li>Perform human claim-level annotation with adjudication.</li>
+    <li>Calculate uncertainty intervals and, where appropriate, inter-annotator agreement.</li>
+    <li>Evaluate model performance separately for correctness, unsupported claims, needs-review cases, and error categories.</li>
+    <li>Assess whether category, question type, and source representation affect the results.</li>
+  </ol>
+
+  <h2>6. Conclusion</h2>
+  <p>BanglaMaterial-Bench provides a structured 300-record metadata inventory, a 25-question draft bank, a ten-record ground-truth seed, a 60-record model-response inventory, and a ten-column claim-level annotation format containing 100 human-annotated rows.</p>
+  <p>The pilot reports 81.25% claim-level accuracy and an 18.75% error rate across 80 determinate claims. Unsupported and needs-review rates are 15.00% and 5.00%, respectively. ChatGPT and Gemini obtain 81.58% and 80.95% determinate accuracy. These values describe the current pilot claims and should not be presented as final benchmark-wide model performance.</p>
+
+  <p class="small"><b>Source statement:</b> This report is grounded in the repository paper source; fields absent from that source are not invented.</p>
+</body>
+</html>
