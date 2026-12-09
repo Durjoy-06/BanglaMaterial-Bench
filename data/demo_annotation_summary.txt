@@ -1,0 +1,32 @@
+BanglaMaterial-Bench synthetic demonstration annotation summary
+WARNING: Every row is synthetic pipeline-test data. These are NOT actual model responses, annotations, or experimental performance results.
+
+Dataset inspection
+- model_responses.csv: 60 populated response records, 31 unique image IDs; response text is nonempty for 0 records.
+- Selected only five source records with nonblank grouped question_id values; all source response fields for these records are empty.
+- response_annotations.csv input: 0 data rows; its header matches the required 10 columns.
+- Ground truth: 10 rows; 4 source response image IDs have an exact matching, syntactically complete row marked Verified.
+- Ground-truth fields for TEX_001 are missing; TEX_Q01 is a distinct image_id and was not remapped.
+- Ground-truth schema caution: the five rows marked Verified have URL values in cultural_origin; only source text fields were reused, and this needs data-owner review.
+
+Synthetic annotation totals
+- Total synthetic annotation rows: 20
+- Synthetic rows: 20 of 20.
+- Missing-ground-truth rows: 4 (1 unique image ID: TEX_001).
+- Correctness distribution (simulated target, not measured):
+  - Correct: 13 (65.0%)
+  - Incorrect: 3 (15.0%)
+  - Unsupported: 3 (15.0%)
+  - Needs Review: 1 (5.0%)
+- Model-wise demonstration distribution (preserving exact source model_name values):
+  - ChatGPT: 4 rows; Correct 3, Incorrect 1, Unsupported 0, Needs Review 0.
+  - Chatgpt: 16 rows; Correct 10, Incorrect 2, Unsupported 3, Needs Review 1.
+  - Gemini: 0 rows; Correct 0, Incorrect 0, Unsupported 0, Needs Review 0.
+  - Gemini has no demonstration rows because its source records have blank question_id; no IDs were borrowed across records.
+
+Distribution check: 13/20 Correct (65%), 3/20 Incorrect (15%), 3/20 Unsupported (15%), 1/20 Needs Review (5%). This ratio was deliberately simulated for workflow testing and is not a performance estimate.
+
+Excel and integrity check
+- CSV written as UTF-8 with BOM, comma-delimited, quoted by the CSV writer, with the exact requested column order.
+- Synthetic claims carry the [SYNTHETIC DEMO] prefix. Original response, ground-truth, and annotation inputs were read only.
+- Claims and labels are illustrative examples. Correctness is not a human-verified judgment and must not be reported as experimental evidence.
