@@ -51,29 +51,29 @@ RESP_035,CRA_046,,Chatgpt,,,,same,https://chatgpt.com/share/6afc7b71-7d98-8320-8
 RESP_036,CRA_046,,Gemini,gemini 3 models,,,same,https://share.gemini.google/XK45IDZtrvKN
 ,,,,,,,,
 ,,,,,,,,
-RESP_037,ART_001,ART_Q01 to ART_Q05,Chatgpt,,,,11/17/2026,https://chatgpt.com/share/6afc977c-b178-83ec-a2a6-a73642398d5f
-RESP_038,ART_001,,Gemini,gemini 3 models,,,same,https://share.gemini.google/xRoD6twSJHsZ
-RESP_039,ART_002,,Chatgpt,,,,same,https://chatgpt.com/share/6afc97cc-684c-83ee-b597-4e7ea9da566c
-RESP_040,ART_002,,Gemini,gemini 3 models,,,same,https://share.gemini.google/4AskbxJAoOq6
-RESP_041,ART_003,,Chatgpt,,,,same,https://chatgpt.com/share/6afc981b-68d4-83ee-8af5-edfc621912e3
-RESP_042,ART_003,,Gemini,gemini 3 models,,,same,https://share.gemini.google/D4ZQk8nJeVBg
-RESP_043,ART_004,,Chatgpt,,,,same,https://chatgpt.com/share/6afc9880-4a88-83e8-9754-d428b4160c5a
-RESP_044,ART_004,,Gemini,gemini 3 models,,,same,https://share.gemini.google/VYUlpuHkSaub
-RESP_045,ART_005,,Chatgpt,,,,same,https://chatgpt.com/share/6afc98cb-1a10-83e8-843b-04a3f28dd6ee
-RESP_046,ART_005,,Gemini,gemini 3 models,,,same,https://share.gemini.google/g3RFqgwN3tOa
-RESP_047,ART_006,,Chatgpt,,,,same,https://chatgpt.com/share/6afc990e-dc88-83ee-8a1a-304434e6e132
-RESP_048,ART_006,,Gemini,gemini 3 models,,,same,https://share.gemini.google/oLV3QAYbG9YH
+RESP_037,ART_,ART_Q01 to ART_Q05,Chatgpt,,,,11/17/2026,https://chatgpt.com/share/6afc977c-b178-83ec-a2a6-a73642398d5f
+RESP_038,,,Gemini,gemini 3 models,,,same,https://share.gemini.google/xRoD6twSJHsZ
+RESP_039,,,Chatgpt,,,,same,https://chatgpt.com/share/6afc97cc-684c-83ee-b597-4e7ea9da566c
+RESP_040,,,Gemini,gemini 3 models,,,same,https://share.gemini.google/4AskbxJAoOq6
+RESP_041,,,Chatgpt,,,,same,https://chatgpt.com/share/6afc981b-68d4-83ee-8af5-edfc621912e3
+RESP_042,,,Gemini,gemini 3 models,,,same,https://share.gemini.google/D4ZQk8nJeVBg
+RESP_043,,,Chatgpt,,,,same,https://chatgpt.com/share/6afc9880-4a88-83e8-9754-d428b4160c5a
+RESP_044,,,Gemini,gemini 3 models,,,same,https://share.gemini.google/VYUlpuHkSaub
+RESP_045,,,Chatgpt,,,,same,https://chatgpt.com/share/6afc98cb-1a10-83e8-843b-04a3f28dd6ee
+RESP_046,,,Gemini,gemini 3 models,,,same,https://share.gemini.google/g3RFqgwN3tOa
+RESP_047,,,Chatgpt,,,,same,https://chatgpt.com/share/6afc990e-dc88-83ee-8a1a-304434e6e132
+RESP_048,,,Gemini,gemini 3 models,,,same,https://share.gemini.google/oLV3QAYbG9YH
 ,,,,,,,,
 ,,,,,,,,
-RESP_049,POT_001,POT_Q01 to POT_Q05,Chatgpt,,,,11/18/2026,https://chatgpt.com/share/6afc9975-1550-83e8-a67b-11738d872e03
-RESP_050,POT_001,,Gemini,gemini 3 models,,,same,https://share.gemini.google/qj3KVcZpKfHI
-RESP_051,POT_002,,Chatgpt,,,,same,https://chatgpt.com/share/6afc99b7-f7ec-83e8-8dea-aa69ced09bf5
-RESP_052,POT_002,,Gemini,gemini 3 models,,,same,https://share.gemini.google/9wvtnZgkOsg0
-RESP_053,POT_003,,Chatgpt,,,,same,https://chatgpt.com/share/6afc99f1-ccd4-83e8-bfd0-b1d071cc9175
-RESP_054,POT_003,,Gemini,gemini 3 models,,,same,https://share.gemini.google/KHqKaGxLqb2m
-RESP_055,POT_004,,Chatgpt,,,,same,https://chatgpt.com/share/6afc9a2d-55fc-83ee-a228-7e1a21b60104
-RESP_056,POT_004,,Gemini,gemini 3 models,,,same,https://share.gemini.google/rfPWnRjAyAAA
-RESP_057,POT_005,,Chatgpt,,,,same,https://chatgpt.com/share/6afc9a99-8f5c-83ee-a71c-0e1f270a6a4a
-RESP_058,POT_005,,Gemini,gemini 3 models,,,same,https://share.gemini.google/gyqtAIGmHZxv
-RESP_059,POT_006,,Chatgpt,,,,same,https://chatgpt.com/share/6afc9b2c-7fc4-83e8-a27b-4a0b1a95b1bc
-RESP_060,POT_006,,Gemini,gemini 3 models,,,same,https://share.gemini.google/mB9SS2lMXVdO
+RESP_049,,POT_Q01 to POT_Q05,Chatgpt,,,,11/18/2026,https://chatgpt.com/share/6afc9975-1550-83e8-a67b-11738d872e03
+RESP_050,,,Gemini,gemini 3 models,,,same,https://share.gemini.google/qj3KVcZpKfHI
+RESP_051,,,Chatgpt,,,,same,https://chatgpt.com/share/6afc99b7-f7ec-83e8-8dea-aa69ced09bf5
+RESP_052,,,Gemini,gemini 3 models,,,same,https://share.gemini.google/9wvtnZgkOsg0
+RESP_053,,,Chatgpt,,,,same,https://chatgpt.com/share/6afc99f1-ccd4-83e8-bfd0-b1d071cc9175
+RESP_054,,,Gemini,gemini 3 models,,,same,https://share.gemini.google/KHqKaGxLqb2m
+RESP_055,,,Chatgpt,,,,same,https://chatgpt.com/share/6afc9a2d-55fc-83ee-a228-7e1a21b60104
+RESP_056,,,Gemini,gemini 3 models,,,same,https://share.gemini.google/rfPWnRjAyAAA
+RESP_057,,,Chatgpt,,,,same,https://chatgpt.com/share/6afc9a99-8f5c-83ee-a71c-0e1f270a6a4a
+RESP_058,,,Gemini,gemini 3 models,,,same,https://share.gemini.google/gyqtAIGmHZxv
+RESP_059,,,Chatgpt,,,,same,https://chatgpt.com/share/6afc9b2c-7fc4-83e8-a27b-4a0b1a95b1bc
+RESP_060,,,Gemini,gemini 3 models,,,same,https://share.gemini.google/mB9SS2lMXVdO
